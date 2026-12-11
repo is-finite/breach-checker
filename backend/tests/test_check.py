@@ -25,3 +25,27 @@ def test_plaintext_password_is_rejected(client):
     # API przyjmuje tylko skrót - hasło w postaci jawnej musi zostać odrzucone
     response = client.post("/check", json={"hash": "123456"})
     assert response.status_code == 400
+
+
+def test_mixed_case_hash_is_found(client):
+    # Co druga litera wielka - backend musi znormalizować skrót przez .lower()
+    mixed = "".join(c.upper() if i % 2 else c for i, c in enumerate(LEAKED))
+    response = client.post("/check", json={"hash": mixed})
+    assert response.status_code == 200
+    assert response.get_json() == {"found": True}
+
+
+def test_hash_with_spaces_is_rejected(client):
+    response = client.post("/check", json={"hash": f" {LEAKED} "})
+    assert response.status_code == 400
+
+
+def test_hash_as_number_is_rejected(client):
+    response = client.post("/check", json={"hash": 123456})
+    assert response.status_code == 400
+
+
+def test_health_returns_ok(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok"}
