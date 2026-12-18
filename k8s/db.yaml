@@ -41,6 +41,22 @@ spec:
                 secretKeyRef: { name: breach-checker, key: POSTGRES_PASSWORD }
           ports:
             - containerPort: 5432
+          resources:                    # zmierzone ok. 21 MiB; zapas na shared_buffers i zapytania
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:               # gotowy = serwer przyjmuje połączenia do bazy (jak healthcheck w Compose)
+            exec:
+              # sh -c, żeby zmienne środowiskowe kontenera zostały rozwinięte
+              command: ["sh", "-c", "pg_isready -h localhost -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+          livenessProbe:                # żywy = proces nasłuchuje na porcie 5432
+            tcpSocket:
+              port: 5432
+            periodSeconds: 10
           volumeMounts:
             - name: pgdata
               mountPath: /var/lib/postgresql/data

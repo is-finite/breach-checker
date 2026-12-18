@@ -32,6 +32,13 @@ spec:
                 secretKeyRef: { name: breach-checker, key: POSTGRES_PASSWORD }
           ports:
             - containerPort: 5000
+          resources:                    # zmierzone ok. 76 MiB (dwa procesy gunicorna)
+            requests:                   # tyle scheduler rezerwuje na węźle
+              cpu: 100m
+              memory: 96Mi
+            limits:                     # górna granica: pamięć -> OOMKilled, CPU -> spowolnienie
+              cpu: 500m
+              memory: 128Mi
           readinessProbe:               # gotowy = /health odpowiada 200 (baza działa)
             httpGet:
               path: /health

@@ -19,6 +19,22 @@ spec:
           imagePullPolicy: Never  # obraz tylko z lokalnego Dockera
           ports:
             - containerPort: 5001
+          resources:                    # zmierzone ok. 37 MiB
+            requests:
+              cpu: 50m
+              memory: 48Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          readinessProbe:               # gotowy = /health odpowiada 200
+            httpGet:
+              path: /health
+              port: 5001
+            periodSeconds: 5
+          livenessProbe:                # żywy = proces przyjmuje połączenia na porcie
+            tcpSocket:
+              port: 5001
+            periodSeconds: 10
 ---
 apiVersion: v1
 kind: Service

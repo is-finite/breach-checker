@@ -19,6 +19,13 @@ spec:
           imagePullPolicy: Never
           ports:
             - containerPort: 80
+          resources:                    # zmierzone ok. 26 MiB (nginx: proces roboczy na każdy rdzeń) - 32Mi to za mały zapas
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
 ---
 apiVersion: v1
 kind: Service

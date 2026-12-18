@@ -19,6 +19,13 @@ spec:
           args: ["redis-server", "--save", "", "--appendonly", "no"]
           ports:
             - containerPort: 6379
+          resources:                    # zmierzone ok. 11 MiB; cache bez zapisu na dysk
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
 ---
 apiVersion: v1
 kind: Service
